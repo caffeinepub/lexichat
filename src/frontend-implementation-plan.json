@@ -1,0 +1,100 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "LexiChat AI: UI text parity, safety filter, Wikipedia fallbacks, and privacy auto-delete toast",
+  "requirements": [
+    {
+      "id": "REQ-15",
+      "summary": "Set header title text to exactly \"LexiChat AI\" while keeping WhatsApp-inspired styling and mock ad banner placement.",
+      "acceptanceCriteria": [
+        "The app bar/header displays the title text exactly \"LexiChat AI\".",
+        "The mock ad banner remains visible in the header top-right area and does not block core UI interactions."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/layout/AppBar.tsx",
+          "operation": "modify",
+          "description": "Update the header title text content to exactly \"LexiChat AI\" while preserving existing layout, styling, and the static mock ad banner placement in the top-right corner. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "summary": "Update the chat input placeholder to exactly \"Type any question...\".",
+      "acceptanceCriteria": [
+        "When the input is empty, the placeholder shows exactly \"Type any question...\"."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Change the chat input placeholder text to exactly \"Type any question...\" (using the existing shadcn-ui Input component). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "summary": "Enforce a case-insensitive safety filter for specific forbidden terms and show the exact safety toast text while clearing input.",
+      "acceptanceCriteria": [
+        "Sending a message containing any forbidden term does not add a message to the chat history.",
+        "After a blocked message attempt, the input is cleared.",
+        "A toast/snackbar appears with text exactly \"Safety Alert: Question deleted automatically.\""
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/safetyFilter.ts",
+          "operation": "modify",
+          "description": "Update the forbidden terms list to exactly: \"18+\", \"nude\", \"violence\", \"hate\", \"kill\", \"suicide\", \"drugs\" and ensure matching is case-insensitive. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "When the safety filter blocks a send attempt, ensure: (1) no chat message is added, (2) the input is cleared, and (3) a toast/snackbar is shown with the exact text \"Safety Alert: Question deleted automatically.\" (continue using the existing toast mechanism). Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "summary": "Match the specified Wikipedia REST Summary behavior and exact fallback responses for non-200 and offline cases.",
+      "acceptanceCriteria": [
+        "For a successful Wikipedia response (HTTP 200) with a non-empty `extract`, the AI message text equals the `extract` value.",
+        "For a successful Wikipedia response (HTTP 200) with a missing/empty `extract`, the AI message text is exactly \"Knowledge found, but summary is empty.\"",
+        "For a non-200 Wikipedia response and a query containing \"hello\" or \"hi\" (case-insensitive), the AI message text is exactly \"Hello! I am your Privacy AI. Ask me anything about school, science, or history.\"",
+        "For a non-200 Wikipedia response and other queries, the AI message text is exactly \"I've searched my local and global records for '$query'. Please be more specific so I can give you the best school-related answer!\" with the original input substituted for `$query`.",
+        "For a network/exception failure, the AI message text is exactly \"I'm offline. Please check your internet to access the knowledge base.\""
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/lib/wikipediaSummary.ts",
+          "operation": "modify",
+          "description": "Implement the specified Wikipedia summary fetch logic using the REST Summary URL with URL-encoded query; on HTTP 200 return `extract` when non-empty otherwise return exactly \"Knowledge found, but summary is empty.\"; on non-200 return the specified greeting for queries containing \"hello\" or \"hi\" (case-insensitive) otherwise return the specified \"$query\"-interpolated fallback; on exceptions return exactly \"I'm offline. Please check your internet to access the knowledge base.\" Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Ensure AI message text displayed in chat uses the updated `fetchWikipediaSummary(...)` return value without altering the specified exact fallback strings. Verify the component's usage instructions before implementing."
+        }
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "summary": "On the 2-minute privacy auto-delete after an AI response, wipe locally stored chat and show the exact privacy toast text.",
+      "acceptanceCriteria": [
+        "After an AI response is added, the app clears all locally stored chat messages after ~2 minutes and the UI shows an empty chat history.",
+        "At the time of clearing, a toast/snackbar appears with text exactly \"Privacy: Chat history wiped from storage.\""
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Update the existing 2-minute auto-delete behavior to show a toast/snackbar with the exact text \"Privacy: Chat history wiped from storage.\" at the time local storage and UI state are cleared (keeping the trigger after an AI response is added). Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/lib/privacyVault.ts",
+          "operation": "modify",
+          "description": "Confirm/adjust the local clear function used by the auto-delete flow fully wipes locally stored chat messages so the UI can reflect an empty history after the timer fires. Verify the component's usage instructions before implementing."
+        }
+      ]
+    }
+  ]
+}

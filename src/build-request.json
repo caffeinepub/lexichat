@@ -1,0 +1,119 @@
+{
+  "kind": "build_request",
+  "title": "Update LexiChat UI text, safety filter, and Wikipedia response fallbacks (Flutter variation parity)",
+  "projectName": "LexiChat AI",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-15",
+      "text": "Update the app header title text to exactly \"LexiChat AI\" while keeping the existing WhatsApp-inspired styling and the existing static mock ad banner placement in the top-right corner.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "const Text(\"LexiChat AI\", style: TextStyle(fontSize: 18))"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The app bar/header displays the title text exactly \"LexiChat AI\".",
+        "The mock ad banner remains visible in the header top-right area and does not block core UI interactions."
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "Update the chat input placeholder text to exactly \"Type any question...\".",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "hintText: \"Type any question...\""
+        ]
+      },
+      "acceptanceCriteria": [
+        "When the input is empty, the placeholder shows exactly \"Type any question...\"."
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "text": "Update the safety filter to block queries containing any of these case-insensitive terms: \"18+\", \"nude\", \"violence\", \"hate\", \"kill\", \"suicide\", \"drugs\". When blocked, clear the input and show a toast/snackbar with the exact text \"Safety Alert: Question deleted automatically.\"",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "final forbidden = ['18+', 'nude', 'violence', 'hate', 'kill', 'suicide', 'drugs'];",
+          "_showToast(\"Safety Alert: Question deleted automatically.\");"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Sending a message containing any forbidden term does not add a message to the chat history.",
+        "After a blocked message attempt, the input is cleared.",
+        "A toast/snackbar appears with text exactly \"Safety Alert: Question deleted automatically.\""
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "text": "Update Wikipedia answer generation to match the provided variation: fetch `https://en.wikipedia.org/api/rest_v1/page/summary/{ENCODED_QUERY}` (URL-encode the query). If status is 200, use JSON `extract` as the AI message text, and if `extract` is missing/empty return exactly \"Knowledge found, but summary is empty.\". If the HTTP response is non-200, then if the query contains \"hello\" or \"hi\" (case-insensitive) return exactly \"Hello! I am your Privacy AI. Ask me anything about school, science, or history.\"; otherwise return exactly \"I've searched my local and global records for '$query'. Please be more specific so I can give you the best school-related answer!\" (with `$query` replaced by the original user input). If the request throws due to network/exception, return exactly \"I'm offline. Please check your internet to access the knowledge base.\"",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "final url = \"https://en.wikipedia.org/api/rest_v1/page/summary/${Uri.encodeComponent(query)}\";",
+          "return json.decode(res.body)['extract'] ?? \"Knowledge found, but summary is empty.\";",
+          "if (query.toLowerCase().contains(\"hello\") || query.toLowerCase().contains(\"hi\")) {",
+          "return \"Hello! I am your Privacy AI. Ask me anything about school, science, or history.\";",
+          "return \"I've searched my local and global records for '$query'. Please be more specific so I can give you the best school-related answer!\";",
+          "return \"I'm offline. Please check your internet to access the knowledge base.\";"
+        ]
+      },
+      "acceptanceCriteria": [
+        "For a successful Wikipedia response (HTTP 200) with a non-empty `extract`, the AI message text equals the `extract` value.",
+        "For a successful Wikipedia response (HTTP 200) with a missing/empty `extract`, the AI message text is exactly \"Knowledge found, but summary is empty.\"",
+        "For a non-200 Wikipedia response and a query containing \"hello\" or \"hi\" (case-insensitive), the AI message text is exactly \"Hello! I am your Privacy AI. Ask me anything about school, science, or history.\"",
+        "For a non-200 Wikipedia response and other queries, the AI message text is exactly \"I've searched my local and global records for '$query'. Please be more specific so I can give you the best school-related answer!\" with the original input substituted for `$query`.",
+        "For a network/exception failure, the AI message text is exactly \"I'm offline. Please check your internet to access the knowledge base.\""
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "When the 2-minute privacy auto-delete triggers after an AI response is added, wipe the locally stored chat messages and show a toast/snackbar with the exact text \"Privacy: Chat history wiped from storage.\"",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-user-1"
+        ],
+        "quotes": [
+          "Timer(const Duration(minutes: 2), () async {",
+          "_showToast(\"Privacy: Chat history wiped from storage.\");"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After an AI response is added, the app clears all locally stored chat messages after ~2 minutes and the UI shows an empty chat history.",
+        "At the time of clearing, a toast/snackbar appears with text exactly \"Privacy: Chat history wiped from storage.\""
+      ]
+    }
+  ],
+  "constraints": [
+    "Keep the backend minimal and do not store or process chat content in the Motoko canister.",
+    "Do not add real AdMob or mobile-only dependencies; keep the existing static mock ad banner approach.",
+    "Persist chat messages locally on the client only; do not introduce server-side persistence.",
+    "Do not edit files under the immutable frontend paths listed in SYSTEM_CONTEXT (compose existing UI components instead).",
+    "All user-facing text specified in this request must be in English and must match exactly."
+  ],
+  "nonGoals": [
+    "Adding real mobile Flutter code, sqflite databases, or google_mobile_ads integration.",
+    "Introducing new authentication methods beyond existing Internet Identity support.",
+    "Adding new third-party AI/LLM integrations beyond the Wikipedia REST Summary API."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

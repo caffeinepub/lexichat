@@ -1,0 +1,13 @@
+{
+  "frontend/src/App.tsx": "Main application component managing chat state with Wikipedia API integration, updated safety filtering with exact toast message \"Safety Alert: Question deleted automatically.\", 2-minute auto-delete timer with exact toast \"Privacy: Chat history wiped from storage.\", and updated input placeholder text \"Type any question...\".",
+  "frontend/src/components/chat/MessageBubble.tsx": "Reusable chat bubble component that renders individual messages with sender-aware styling (user messages right-aligned in green, AI messages left-aligned in white).",
+  "frontend/src/components/layout/AppBar.tsx": "Header component displaying the exact title \"LexiChat AI\", LexiChat logo, and a compact mock ad banner in the top-right corner.",
+  "frontend/src/lib/privacyVault.ts": "Client-side storage utility managing chat messages in localStorage with functions to load, save, and clear all messages for privacy.",
+  "frontend/src/lib/safetyFilter.ts": "Content safety filter that checks messages against updated forbidden terms (18+, nude, violence, hate, kill, suicide, drugs) using case-insensitive substring matching.",
+  "frontend/src/types/chat.ts": "TypeScript type definitions for chat messages including id, sender type, and text content.",
+  "frontend/src/index.css": "Global styles with OKLCH color system defining WhatsApp-inspired theme colors (green primary #075E54, beige chat background, green user bubbles) for both light and dark modes.",
+  "frontend/tailwind.config.js": "Tailwind configuration extending the theme with LexiChat-specific color tokens (lexichat-primary, lexichat-user) and custom design system settings.",
+  "frontend/src/main.tsx": "Application entry point rendering the App component wrapped in QueryClientProvider without Internet Identity (removed as not needed for local-only chat).",
+  "frontend/index.html": "HTML entry point with updated title and meta description for the LexiChat privacy-focused chat application.",
+  "frontend/src/lib/wikipediaSummary.ts": "Client-side helper that fetches Wikipedia REST API summaries with proper error handling; returns exact specified messages for empty extracts, greeting responses for hello/hi queries, query-interpolated fallback for non-200 responses, and offline message for network failures."
+}

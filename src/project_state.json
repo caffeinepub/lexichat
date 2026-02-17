@@ -1,0 +1,219 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 7,
+  "summary": "Update LexiChat Flutter app variation: keep local-only sqflite storage in 'ghost_vault.db' and AdMob banner, but adjust UI text (app bar shows \"LexiChat AI\", input hint \"Type any question...\"), update safety filter forbidden terms and snackbar message, and change Wikipedia fetch behavior to include conversational/offline fallbacks (different from prior fixed error texts).",
+  "architectural_notes": [
+    "Flutter (MaterialApp) mobile app.",
+    "Use google_mobile_ads MobileAds initialization and a BannerAd (test unit id in code) rendered via AdWidget.",
+    "AI response source changed to Wikipedia REST API: GET https://en.wikipedia.org/api/rest_v1/page/summary/{query} via package:http; parse JSON 'extract' as response text.",
+    "Local database file name in code set to 'ghost_vault.db' with table 'chat'(id INTEGER PRIMARY KEY, sender TEXT, text TEXT).",
+    "Auto-delete timing updated in code: delete all rows from 'chat' after 2 minutes via Timer(Duration(minutes: 2)).",
+    "AppBar title text changed to \"LexiChat AI\" (Row with school icon CircleAvatar + title).",
+    "Chat input placeholder text changed to \"Type any question...\".",
+    "Safety filter forbidden term list in code: ['18+','nude','violence','hate','kill','suicide','drugs']; blocked snackbar text: \"Safety Alert: Question deleted automatically.\"",
+    "Wikipedia summary fetch still uses GET https://en.wikipedia.org/api/rest_v1/page/summary/{query}; on non-200, uses conversational fallbacks (\"hello\"/\"hi\") else a generic prompt-to-be-specific message; on exception returns \"I'm offline. Please check your internet to access the knowledge base.\" (replacing previously specified fixed error strings).",
+    "Auto-delete after 2 minutes additionally shows snackbar: \"Privacy: Chat history wiped from storage.\""
+  ],
+  "known_issues": [
+    "New variation no longer matches previously specified Wikipedia error-handling exact texts (non-200/network messages differ).",
+    "New variation no longer matches previously specified safety filter terms/message (term list and snackbar text differ).",
+    "New variation does not load persisted chat history on startup (no initial _refresh() after opening DB)."
+  ],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-implement-a-single-page-lexichat-chat-interface-with-1-an-app-bar-titled-lexichat-2-a-scrollable-message-list-with-left-right-aligned-bubbles-for-ai-vs-user-3-a-bottom-input-area-with-a-text-field-and-send-button",
+      "title": "Implement a single-page LexiChat chat interface with: (1) an app bar titled \"LexiChat\", (2) a scrollable message list with left/right aligned bubbles for AI vs user, (3) a bottom input area with a text field and Send button.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-whatsapp-inspired-visual-theme-consistent-across-the-app-using-a-green-primary-075e54-chat-background-ece5dd-user-bubble-color-dcf8c6-subtle-rounded-corners-and-clean-typography-avoid-blue-purple-styling",
+      "title": "Apply a WhatsApp-inspired visual theme consistent across the app using a green primary (#075E54), chat background (#ECE5DD), user bubble color (#DCF8C6), subtle rounded corners, and clean typography; avoid blue/purple styling.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-persist-chat-messages-locally-on-the-client-only-no-backend-persistence-in-a-privacy-vault-store-including-fields-id-sender-user-ai-text-load-and-display-stored-messages-on-page-refresh",
+      "title": "Persist chat messages locally on the client only (no backend persistence) in a \"privacy vault\" store, including fields: id, sender (\"user\"|\"ai\"), text; load and display stored messages on page refresh.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-a-safety-filter-that-blocks-messages-containing-any-of-these-case-insensitive-terms-18-nude-violence-kill-hate-when-blocked-clear-the-input-and-show-an-english-warning-toast-snackbar-content-deleted-school-rules-apply-no-negative-or-18-queries",
+      "title": "Implement a safety filter that blocks messages containing any of these case-insensitive terms: \"18+\", \"nude\", \"violence\", \"kill\", \"hate\". When blocked, clear the input and show an English warning toast/snackbar: \"Content Deleted: School rules apply—no negative or 18+ queries.\"",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-on-valid-message-submit-append-the-user-message-immediately-then-after-800ms-append-an-ai-response-message-with-the-exact-prefix-knowledge-base-here-is-what-i-found-for-you-followed-by-placeholder-content-no-external-ai-integration",
+      "title": "On valid message submit: append the user message immediately, then after ~800ms append an AI response message with the exact prefix \"Knowledge Base: Here is what I found for you...\" followed by placeholder content (no external AI integration).",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-auto-delete-behavior-after-the-ai-response-is-added-automatically-wipe-all-locally-stored-chat-messages-after-10-seconds-and-update-the-ui-to-show-an-empty-chat-history",
+      "title": "Implement auto-delete behavior: after the AI response is added, automatically wipe all locally stored chat messages after 10 seconds and update the UI to show an empty chat history.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-small-ad-area-in-the-app-bar-top-corner-to-mimic-the-flutter-admob-banner-placement-100x50-ish-because-admob-is-not-supported-in-this-stack-render-a-static-mock-banner-image-labeled-ad-sponsored-and-ensure-it-does-not-block-core-ui-interactions",
+      "title": "Add a small \"ad\" area in the app bar top corner to mimic the Flutter AdMob banner placement (100x50-ish). Because AdMob is not supported in this stack, render a static mock banner (image) labeled \"Ad\"/\"Sponsored\" and ensure it does not block core UI interactions.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-backend-should-not-store-or-process-chat-content-keep-the-motoko-canister-minimal-template-default-and-ensure-the-frontend-does-not-call-backend-methods-for-message-persistence-or-filtering",
+      "title": "Backend should not store or process chat content; keep the Motoko canister minimal (template default) and ensure the frontend does not call backend methods for message persistence or filtering.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-generated-static-image-assets-for-1-a-lexichat-app-logo-and-2-a-mock-ad-banner-image-render-them-from-frontend-static-assets-do-not-fetch-via-backend",
+      "title": "Add generated static image assets for: (1) a LexiChat app logo and (2) a mock ad banner image; render them from frontend static assets (do not fetch via backend).",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-the-current-placeholder-ai-response-generation-with-a-real-client-side-fetch-to-the-wikipedia-rest-summary-api-endpoint-https-en-wikipedia-org-api-rest-v1-page-summary-encoded-query-url-encode-the-user-query-and-display-the-returned-extract-text-as-the-ai-message",
+      "title": "Replace the current placeholder AI response generation with a real client-side fetch to the Wikipedia REST Summary API endpoint `https://en.wikipedia.org/api/rest_v1/page/summary/{ENCODED_QUERY}` (URL-encode the user query), and display the returned `extract` text as the AI message.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-wikipedia-fetch-error-handling-if-the-wikipedia-response-is-non-200-show-the-ai-message-text-exactly-i-couldn-t-find-that-in-my-school-records-try-another-topic-if-the-request-fails-due-to-network-exception-show-the-ai-message-text-exactly-network-error-please-check-your-connection",
+      "title": "Implement Wikipedia fetch error handling: if the Wikipedia response is non-200, show the AI message text exactly \"I couldn't find that in my school records. Try another topic.\"; if the request fails due to network/exception, show the AI message text exactly \"Network error. Please check your connection.\"",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-safety-filter-to-block-messages-containing-any-of-these-case-insensitive-terms-18-sex-violence-hate-kill-negative-when-blocked-clear-the-input-and-show-an-english-toast-snackbar-with-the-exact-text-safety-alert-question-deleted",
+      "title": "Update the safety filter to block messages containing any of these case-insensitive terms: \"18+\", \"sex\", \"violence\", \"hate\", \"kill\", \"negative\". When blocked, clear the input and show an English toast/snackbar with the exact text \"Safety Alert: Question deleted.\"",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-change-the-privacy-auto-delete-timing-so-that-after-the-ai-response-is-added-all-locally-stored-chat-messages-are-wiped-after-2-minutes-and-the-ui-updates-to-show-an-empty-chat-history",
+      "title": "Change the privacy auto-delete timing so that after the AI response is added, all locally stored chat messages are wiped after 2 minutes and the UI updates to show an empty chat history.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-chat-input-placeholder-text-to-exactly-ask-science-history",
+      "title": "Update the chat input placeholder text to exactly \"Ask Science, History...\"",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-app-header-title-text-to-exactly-lexichat-ai-while-keeping-the-existing-whatsapp-inspired-styling-and-the-existing-static-mock-ad-banner-placement-in-the-top-right-corner",
+      "title": "Update the app header title text to exactly \"LexiChat AI\" while keeping the existing WhatsApp-inspired styling and the existing static mock ad banner placement in the top-right corner.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-chat-input-placeholder-text-to-exactly-type-any-question",
+      "title": "Update the chat input placeholder text to exactly \"Type any question...\".",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-safety-filter-to-block-queries-containing-any-of-these-case-insensitive-terms-18-nude-violence-hate-kill-suicide-drugs-when-blocked-clear-the-input-and-show-a-toast-snackbar-with-the-exact-text-safety-alert-question-deleted-automatically",
+      "title": "Update the safety filter to block queries containing any of these case-insensitive terms: \"18+\", \"nude\", \"violence\", \"hate\", \"kill\", \"suicide\", \"drugs\". When blocked, clear the input and show a toast/snackbar with the exact text \"Safety Alert: Question deleted automatically.\"",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-wikipedia-answer-generation-to-match-the-provided-variation-fetch-https-en-wikipedia-org-api-rest-v1-page-summary-encoded-query-url-encode-the-query-if-status-is-200-use-json-extract-as-the-ai-message-text-and-if-extract-is-missing-empty-return-exactly-knowledge-found-but-summary-is-empty-if-the-http-response-is-non-200-then-if-the-query-contains-hello-or-hi-case-insensitive-return-exactly-hello-i-am-your-privacy-ai-ask-me-anything-about-school-science-or-history-otherwise-return-exactly-i-ve-searched-my-local-and-global-records-for-query-please-be-more-specific-so-i-can-give-you-the-best-school-related-answer-with-query-replaced-by-the-original-user-input-if-the-request-throws-due-to-network-exception-return-exactly-i-m-offline-please-check-your-internet-to-access-the-knowledge-base",
+      "title": "Update Wikipedia answer generation to match the provided variation: fetch `https://en.wikipedia.org/api/rest_v1/page/summary/{ENCODED_QUERY}` (URL-encode the query). If status is 200, use JSON `extract` as the AI message text, and if `extract` is missing/empty return exactly \"Knowledge found, but summary is empty.\". If the HTTP response is non-200, then if the query contains \"hello\" or \"hi\" (case-insensitive) return exactly \"Hello! I am your Privacy AI. Ask me anything about school, science, or history.\"; otherwise return exactly \"I've searched my local and global records for '$query'. Please be more specific so I can give you the best school-related answer!\" (with `$query` replaced by the original user input). If the request throws due to network/exception, return exactly \"I'm offline. Please check your internet to access the knowledge base.\"",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-when-the-2-minute-privacy-auto-delete-triggers-after-an-ai-response-is-added-wipe-the-locally-stored-chat-messages-and-show-a-toast-snackbar-with-the-exact-text-privacy-chat-history-wiped-from-storage",
+      "title": "When the 2-minute privacy auto-delete triggers after an AI response is added, wipe the locally stored chat messages and show a toast/snackbar with the exact text \"Privacy: Chat history wiped from storage.\"",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Create LexiChat Flutter app with chat UI (user/AI bubbles, message list, input box, send button)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Integrate AdMob (google_mobile_ads) banner ad shown in the app bar corner",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Add local SQLite storage (sqflite) for chat messages in a privacy_vault.db database",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Implement safety filter to block 18+ / negative content queries and show a warning snackbar",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Auto-delete stored chat data after answering (wipe chat table after a delay)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Fetch AI responses from Wikipedia REST summary API via http instead of placeholder text",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "LexiChat",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

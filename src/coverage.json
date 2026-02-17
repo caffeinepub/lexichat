@@ -1,0 +1,89 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T14:56:32.393Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 5,
+    "implemented": 5,
+    "items": [
+      {
+        "id": "REQ-15",
+        "summary": "Update the app header title text to exactly \"LexiChat AI\" while keeping the existing WhatsApp-inspired styling and the existing static mock ad banner placement in the top-right corner.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/layout/AppBar.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/layout/AppBar.tsx"
+        ]
+      },
+      {
+        "id": "REQ-16",
+        "summary": "Update the chat input placeholder text to exactly \"Type any question...\".",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-17",
+        "summary": "Update the safety filter to block queries containing any of these case-insensitive terms: \"18+\", \"nude\", \"violence\", \"hate\", \"kill\", \"suicide\", \"drugs\". When blocked, clear the input and show a toast/snackbar with the exact text \"Safety Alert: Question deleted automatically.\"",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/lib/safetyFilter.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/lib/safetyFilter.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-18",
+        "summary": "Update Wikipedia answer generation to match the provided variation: fetch `https://en.wikipedia.org/api/rest_v1/page/summary/{ENCODED_QUERY}` (URL-encode the query). If status is 200, use JSON `extract` as the AI message text, and if `extract` is missing/empty return exactly \"Knowledge found, but summary is empty.\". If the HTTP response is non-200, then if the query contains \"hello\" or \"hi\" (case-insensitive) return exactly \"Hello! I am your Privacy AI. Ask me anything about school, science, or history.\"; otherwise return exactly \"I've searched my local and global records for '$query'. Please be more specific so I can give you the best school-related answer!\" (with `$query` replaced by the original user input). If the request throws due to network/exception, return exactly \"I'm offline. Please check your internet to access the knowledge base.\"",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/lib/wikipediaSummary.ts",
+          "frontend/src/App.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/lib/wikipediaSummary.ts",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-19",
+        "summary": "When the 2-minute privacy auto-delete triggers after an AI response is added, wipe the locally stored chat messages and show a toast/snackbar with the exact text \"Privacy: Chat history wiped from storage.\"",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/App.tsx",
+          "frontend/src/lib/privacyVault.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/App.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
+    "frontend/src/components/layout/AppBar.tsx",
+    "frontend/src/lib/safetyFilter.ts",
+    "frontend/src/lib/wikipediaSummary.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}
